@@ -1,0 +1,50 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - 'app.js'
+      - 'index.html'
+      - 'styles.css'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'icon.svg'
+      - 'README.md'
+      - '.github/workflows/android-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug
+      - name: Prepare offline PWA bundle
+        run: |
+          mkdir -p pwa-dist
+          cp index.html styles.css app.js sw.js manifest.webmanifest icon.svg pwa-dist/
+          cp -R pyodide pwa-dist/
+          cd pwa-dist
+          zip -qr ../python-quest-pwa-offline.zip .
+      - name: Upload APK and offline PWA
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-quest-builds
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            python-quest-pwa-offline.zip
+          if-no-files-found: error
