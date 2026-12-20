@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10131f"><meta name="description" content="Uma aventura para aprender Python jogando."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"><title>Python Quest — Aprenda jogando</title>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar"><a class="brand" href="#home" aria-label="Python Quest início"><span class="brand-mark">Py</span><span>PYTHON <b>QUEST</b></span></a><div class="player-stats"><span>⚡ <b id="xp">0</b> XP</span><span>🪙 <b id="coins">0</b></span><span class="level-pill" id="rank">Aprendiz</span></div></header>
+<main id="app" tabindex="-1">
+<section id="home-view" class="view active">
+<div class="hero"><div class="hero-copy"><div class="eyebrow">SUA JORNADA COMEÇA AGORA</div><h1>Programe. Explore.<br><span>Desbloqueie mundos.</span></h1><p>Aprenda Python resolvendo enigmas, criando soluções e enfrentando desafios.</p><button class="primary" id="continue-btn">Continuar aventura <span>→</span></button><div class="hero-meta"><span>◈ 10 mundos</span><span>◈ Código de verdade</span><span>◈ Sem cadastro</span></div></div><div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="mountain m1"></div><div class="mountain m2"></div><div class="island"><div class="tower">⌘</div><div class="tree t1">♣</div><div class="tree t2">♣</div></div><div class="float-code">print("Olá!")</div><div class="spark s1">✦</div><div class="spark s2">✧</div></div></div>
+<div class="section-heading"><div><div class="eyebrow">MAPA DA AVENTURA</div><h2>Escolha seu próximo desafio</h2></div><div class="progress-summary"><b id="world-progress">0/10</b><span>mundos concluídos</span></div></div>
+<div id="world-grid" class="world-grid"></div>
+<div class="bottom-note"><span>💾</span><div><b>Seu progresso fica neste dispositivo.</b><small>Use o mesmo navegador para continuar de onde parou.</small></div><button class="text-button" id="reset-open">Reiniciar</button></div>
+</section>
+<section id="lesson-view" class="view"><button class="back-link" id="back-home">← Voltar ao mapa</button><div id="lesson-content"></div></section>
+<section id="profile-view" class="view"><button class="back-link" id="profile-back">← Voltar</button><div class="profile-card"><div class="eyebrow">SEU PERFIL DE AVENTUREIRO</div><h1 id="profile-rank">Aprendiz</h1><p id="profile-desc">Cada desafio concluído aumenta sua experiência.</p><div class="profile-stats"><div><b id="profile-xp">0</b><small>XP acumulado</small></div><div><b id="profile-coins">0</b><small>Moedas</small></div><div><b id="profile-done">0</b><small>Mundos concluídos</small></div></div><h3>Conquistas</h3><div id="badges" class="badges"></div><button class="secondary" id="export-progress">Exportar meu progresso</button><button class="text-button" id="import-progress">Importar progresso</button><input id="import-file" type="file" accept="application/json" hidden></div></section>
+</main>
+<nav class="bottom-nav"><button class="nav-item selected" data-view="home-view"><span>⌂</span>Mapa</button><button class="nav-item" data-view="profile-view"><span>♙</span>Perfil</button></nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="reset-dialog"><div class="dialog-inner"><div class="dialog-icon">⚠</div><h2>Recomeçar do zero?</h2><p>Todo o XP, moedas e fases concluídas salvos neste dispositivo serão apagados.</p><div class="dialog-actions"><button class="secondary" id="reset-cancel">Cancelar</button><button class="danger" id="reset-confirm">Apagar progresso</button></div></div></dialog>
+</div>
+<script src="app.js"></script><script>if('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname!=='appassets.androidplatform.net') navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+</body></html>
