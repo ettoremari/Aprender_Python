@@ -1,0 +1,86 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.pythonquest.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.pythonquest.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 3
+        versionName '1.2.0'
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
+
+// Download the pinned Pyodide runtime at build time. The resulting APK embeds
+// the interpreter, WebAssembly binary, standard library and lockfile.
+def pyodideVersion = '0.27.7'
+def pyodideFiles = [
+    'pyodide.js',
+    'pyodide.asm.js',
+    'pyodide.asm.wasm',
+    'python_stdlib.zip',
+    'pyodide-lock.json'
+]
+def androidWebDir = file("$projectDir/src/main/assets/www")
+def androidRuntimeDir = file("$projectDir/src/main/assets/www/pyodide")
+def pwaRuntimeDir = file("${rootDir.parentFile}/pyodide")
+def webSourceDir = rootDir.parentFile
+
+tasks.register('syncWebAssets') {
+    group = 'build setup'
+    description = 'Copies the latest Python Quest PWA files into Android WebView assets.'
+    inputs.files(['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg'].collect { new File(webSourceDir, it) })
+    outputs.files(['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg'].collect { new File(androidWebDir, it) })
+    doLast {
+        copy {
+            from webSourceDir
+            include 'index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg'
+            into androidWebDir
+        }
+    }
+}
+
+tasks.register('downloadPyodide') {
+    group = 'build setup'
+    description = 'Downloads the pinned Pyodide runtime for offline Android/PWA execution.'
+    outputs.files(pyodideFiles.collect { new File(androidRuntimeDir, it) } + pyodideFiles.collect { new File(pwaRuntimeDir, it) })
+    doLast {
+        androidRuntimeDir.mkdirs()
+        pyodideFiles.each { filename ->
+            File target = new File(androidRuntimeDir, filename)
+            if (!target.exists() || target.length() == 0) {
+                def url = new URL("https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/${filename}")
+                boolean downloaded = false
+                Exception lastError = null
+                for (int attempt = 1; attempt <= 3 && !downloaded; attempt++) {
+                    try {
+                        def connection = url.openConnection()
+                        connection.connectTimeout = 20000
+                        connection.readTimeout = 120000
+                        connection.setRequestProperty('User-Agent', 'PythonQuest-Android-Build')
+                        connection.connect()
+                        target.withOutputStream { out -> connection.inputStream.withCloseable { input -> out << input } }
+                        if (target.length() == 0) throw new GradleException("Download vazio: ${filename}")
+                        downloaded = true
+                    } catch (Exception ex) {
+                        lastError = ex
+                        target.delete()
+                        if (attempt < 3) Thread.sleep(1500L * attempt)
+                    }
+                }
+                if (!downloaded) throw new GradleException("Falha ao baixar ${filename} de ${url}", lastError)
+                println("Pyodide ${pyodideVersion}: ${filename} (${target.length()} bytes)")
+            }
+        }
+        pwaRuntimeDir.mkdirs()
+        copy { from androidRuntimeDir; into pwaRuntimeDir }
+        println("Pyodide ${pyodideVersion} pronto: runtime embarcado no APK e disponível para o PWA.")
+    }
+}
+tasks.named('preBuild').configure { dependsOn('syncWebAssets', 'downloadPyodide') }
