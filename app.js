@@ -53,8 +53,7 @@ case 14:add('Qual exceção em int("abc")?',['ValueError','KeyError','IndexError
 case 15:add('Qual modo abre para leitura?',['r','w','a','x'],0,'r é leitura.');add('Qual modo sobrescreve?',['r','w','a','x'],1,'w cria ou sobrescreve.');add('Qual método lê conteúdo?',['read()','write()','append()','split()'],0,'read lê conteúdo.');add('Por que usar with open?',['Fecha automaticamente','Cria classe','Converte texto','Repete leitura'],0,'with gerencia fechamento.');add('Qual método escreve texto?',['write()','read()','get()','printfile()'],0,'write grava string.');break;
 case 16:add('Qual palavra define classe?',['class','def','object','new'],0,'class declara tipo.');add('Qual método inicializa instância?',['__start__','__init__','__main__','constructor'],1,'__init__ inicializa atributos.');add('O que self representa?',['Instância atual','Classe pai','Módulo','Variável global'],0,'self referencia instância.');add('Como criar Heroi?',['Heroi()','new Heroi','class Heroi','Heroi[]'],0,'Chamar classe cria objeto.');add('O que é herança?',['Classe derivada reaproveita outra','Repetir laço','Importar arquivo','Criar variável'],0,'Herança especializa uma classe.');break;
 }}return b;};
-quizBank=curriculum.map((c,i)=>{const b=makeCurriculumQuiz(c,i);for(let n=1;n<=5;n++)b.push(...b.slice(1,6).map(q=>({...q,q:q.q+' (variação '+n+')'})));return b;});
-bossTests=curriculum.map(c=>c.boss.test);
+
 
 // 50 perguntas originais: cinco por mundo, alternadas entre tentativas.
 let quizBank=[
@@ -97,10 +96,12 @@ let bossTests=[
 `assert _ns.get("numero") == 42`,
 `assert isinstance(_ns.get("chefe"), _ns.get("Guardiao")) and _ns["chefe"].nome == "Orion"`
 ];
+quizBank=curriculum.map((c,i)=>{const b=makeCurriculumQuiz(c,i);for(let n=1;n<=5;n++)b.push(...b.slice(1,6).map(q=>({...q,q:q.q+' (variação '+n+')'})));return b;});
+bossTests=curriculum.map(c=>c.boss.test);
 const npcLines=[
 ['Mestre Byte','Toda aventura começa com uma instrução. Diga ao computador o que fazer e observe a resposta.'],['Teca, a mercadora','Números são ferramentas. Some, divida e descubra o resto para calcular o preço da travessia.'],['Guardião Lógico','Nem toda porta abre para qualquer pessoa. Ensine seu programa a escolher com base nas condições.'],['Coruja Itera','Um bom aventureiro não conta cada passo manualmente. Faça o laço trabalhar por você.'],['Capitã Lista','Organize seu inventário: listas guardam itens e permitem atualizar a mochila durante a jornada.'],['Ferreiro Def','Uma função é uma ferramenta que você constrói uma vez e reutiliza sempre que precisar.'],['Arquivista Chave','Neste cofre, cada informação tem uma chave. Encontre o valor certo sem perder o mapa.'],['Poeta String','Palavras também são dados. Transforme, recorte e combine textos para decifrar a placa.'],['Doutora Try','Erros acontecem. Um programa robusto reconhece falhas esperadas e reage com cuidado.'],['Arquiteta Ada','Chegou a hora de modelar personagens: classes definem o molde, objetos vivem a aventura.']
 ];
-worlds.forEach((w,i)=>{w.npc=npcLines[i][0];w.dialogue=npcLines[i][1]});
+worlds.forEach((w,i)=>{if(npcLines[i]){w.npc=npcLines[i][0];w.dialogue=npcLines[i][1]}});
 const STORE='pythonQuestSaveV1';let save=loadSave(),currentWorld=0,pyodide=null,pyLoading=null,quizPassed=false,bossPassed=false,lessonStep=0,quizQuestionAnswered=false;
 function loadSave(){try{return migrateSave(JSON.parse(localStorage.getItem(STORE))||{})}catch{return migrateSave({})}} function migrateSave(data){if(data.version===2)return {...data,quizPick:data.quizPick||{},drafts:data.drafts||{}};const map=[0,3,6,7,8,11,10,12,14,16];const move=a=>Array.isArray(a)?[...new Set(a.filter(n=>Number.isInteger(n)&&n>=0&&n<10).map(n=>map[n]))]:[];const drafts={};if(data.drafts&&typeof data.drafts==='object')Object.entries(data.drafts).forEach(([k,v])=>{const n=Number(k);if(Number.isInteger(n)&&n>=0&&n<10)drafts[map[n]]=v});const migrated={version:2,xp:Number(data.xp)||0,coins:Number(data.coins)||0,completed:move(data.completed),quiz:move(data.quiz),drafts,quizPick:{}};try{localStorage.setItem(STORE,JSON.stringify(migrated))}catch{}return migrated}
 function persist(){save.version=2;localStorage.setItem(STORE,JSON.stringify(save));updateStats()}
